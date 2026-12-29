@@ -1,3 +1,5 @@
+![Painted cards swirling out of a treasure chest in a candle-lit tavern](assets/banner.png)
+
 # Discord Card Bot
 
 Draws random cards from sets you define, with images. Each Discord server has its own sets.

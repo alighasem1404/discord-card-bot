@@ -67,17 +67,49 @@ To try it out, use `/set import` with `examples/major-arcana.csv`, then `/draw`.
 
 ## 3. Host it on a Windows VPS
 
-1. Stop the bot on your PC. Never run it in two places at once, or both copies will answer.
-2. On the VPS, run the connection check from step 2 above. Then install Python from <https://www.python.org/downloads/> **for all users**, so
-   that it is in `C:\Program Files`.
-3. Copy this folder to the VPS, for example to `C:\card-bot`. Leave out `.venv`. Include
-   `data` to keep the cards you already made.
-4. Open PowerShell with **Run as administrator**:
+Do all of this on the VPS, in PowerShell opened with **Run as administrator**.
+
+**Check the connection.** This should print `wss://gateway.discord.gg`:
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-RestMethod https://discord.com/api/v10/gateway
+```
+
+**Install Python for all users.** Use this installer: the main download button on python.org
+installs Python for one user only, which doesn't work for a background task.
+
+```powershell
+$ProgressPreference = 'SilentlyContinue'
+Invoke-WebRequest https://www.python.org/ftp/python/3.14.8/python-3.14.8-amd64.exe -OutFile "$env:TEMP\python-setup.exe"
+Start-Process "$env:TEMP\python-setup.exe" '/passive InstallAllUsers=1 PrependPath=1' -Wait
+```
+
+**Download the bot** to `C:\card-bot`. Running this again later updates it, and keeps your
+token and cards:
+
+```powershell
+$ProgressPreference = 'SilentlyContinue'
+Invoke-WebRequest https://github.com/alighasem1404/discord-card-bot/archive/refs/heads/main.zip -OutFile "$env:TEMP\card-bot.zip"
+Expand-Archive "$env:TEMP\card-bot.zip" "$env:TEMP\card-bot" -Force
+New-Item -ItemType Directory -Force C:\card-bot | Out-Null
+Copy-Item "$env:TEMP\card-bot\discord-card-bot-main\*" C:\card-bot -Recurse -Force
+```
+
+**Set it up.** Close PowerShell and open it as administrator again, so it finds Python. Paste
+your token after `DISCORD_TOKEN=` when Notepad opens, then save and close it:
 
 ```powershell
 cd C:\card-bot
 powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 notepad .env
+```
+
+To keep the cards you made on your PC, copy the PC's `data` folder into `C:\card-bot` now.
+
+**Start it.** First stop the bot on your PC: never run it in two places at once, or both
+copies will answer.
+
+```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install-task.ps1
 ```
 
@@ -87,7 +119,8 @@ The bot now starts with Windows, keeps running when you sign out, and restarts w
 | To | Do this, as administrator |
 |---|---|
 | See what it is doing | Open `logs\cardbot.log` |
-| Restart or update it | Run `install-task.ps1` again |
+| Restart it | Run `install-task.ps1` again |
+| Update it | Run the download step, `setup.ps1`, then `install-task.ps1` again |
 | Stop it | Run `install-task.ps1 -Remove` |
 | Back up the cards | Stop it, then copy the `data` folder |
 

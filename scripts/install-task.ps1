@@ -36,7 +36,7 @@ if (-not ((Test-Path $envFile) -and (Select-String -Path $envFile -Pattern '^\s*
 $basePython = & $python -c 'import sys; print(sys.base_prefix)'
 $profiles = Split-Path -Parent $env:PUBLIC
 if ($basePython -like "$profiles\*" -or $basePython -like '*\WindowsApps\*') {
-    throw "Python is installed for one user only ($basePython). Install it from python.org for all users, delete the .venv folder, and run setup.ps1 again."
+    throw "Python is installed for one user only ($basePython). Install it for all users as shown in README.md, delete the .venv folder, and run setup.ps1 again."
 }
 
 function Set-Access([string[]]$Arguments) {

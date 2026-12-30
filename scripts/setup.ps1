@@ -18,7 +18,7 @@ function Test-Python([string]$Command, [string[]]$Arguments) {
 if (-not ((Test-Path $venvPython) -and (Test-Python $venvPython @()))) {
     if (Test-Python 'py' @('-3')) { $python = 'py'; $pythonArgs = @('-3') }
     elseif (Test-Python 'python' @()) { $python = 'python'; $pythonArgs = @() }
-    else { throw 'Python 3.10 or newer was not found. Install it from https://www.python.org/downloads/ for all users, then open a new PowerShell window.' }
+    else { throw 'Python 3.10 or newer was not found. Install it for all users as shown in README.md, then open a new PowerShell window.' }
 
     Write-Host 'Creating the Python environment...'
     & $python @pythonArgs -m venv --clear $venv

@@ -114,6 +114,14 @@ class BotTest(unittest.IsolatedAsyncioTestCase):
                 await self.drawn(text)
         choices = await bot_module.suggest_draws(self.interaction(), "tar 3")
         self.assertEqual([choice.value for choice in choices], ["Tarot 3"])
+        # With one set left to choose from, every count is offered as a suggestion.
+        choices = await bot_module.suggest_draws(self.interaction(), "tarot")
+        self.assertEqual(
+            [choice.value for choice in choices],
+            ["Tarot"] + [f"Tarot {number}" for number in range(2, 11)],
+        )
+        choices = await bot_module.suggest_draws(self.interaction(), "")
+        self.assertEqual([choice.value for choice in choices], ["My Loot", "Tarot"])
         # A set whose own name ends in a number still works.
         self.storage.import_cards(SERVER, "Tarot 3", cards)
         self.assertEqual(await self.drawn("tarot 3"), (1, "Tarot 3"))

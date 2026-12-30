@@ -107,10 +107,20 @@ def split_count(storage: Storage, guild_id: int, text: str) -> tuple[str, int | 
 async def suggest_draws(
     interaction: discord.Interaction, typed: str
 ) -> list[app_commands.Choice[str]]:
-    """Suggest sets, keeping a count typed after the name."""
+    """Suggest sets, keeping a count typed after the name.
+
+    Once only one set matches, also offer it with each count. Discord sends the suggestion
+    someone picks instead of what they typed, so the counts have to be suggestions too.
+    """
     name, count = split_count(interaction.client.storage, interaction.guild_id, typed)
     choices = await suggest_sets(interaction, name)
     if count is None:
+        if len(choices) == 1:
+            set_name = choices[0].value
+            choices += [
+                app_commands.Choice(name=f"{set_name} {number}", value=f"{set_name} {number}")
+                for number in range(2, MAX_DRAW + 1)
+            ]
         return choices
     if not 1 <= count <= MAX_DRAW:
         return []
@@ -188,6 +198,7 @@ async def draw(
     count: app_commands.Range[int, 1, MAX_DRAW] | None = None,
 ) -> None:
     storage = interaction.client.storage
+    log.info("Draw requested: set=%r count=%r", set_name, count)
     if count is None:
         set_name, count = split_count(storage, interaction.guild_id, set_name)
         count = 1 if count is None else count
